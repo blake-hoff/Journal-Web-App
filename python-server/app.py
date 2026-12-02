@@ -75,21 +75,31 @@ def get_all_items():
 @app.route('/api/create/', methods=['POST'])
 @jwt_required(optional=False)
 def create_entry():
-    token_user_id = get_jwt_identity()
-    userID = int(token_user_id)
-
-    # 1. ensure the request is safe to read from,
-    # read the request, split up the values into variables here.
-    data = request.get_json() # data sent from the user frontend
-    print(data)
-    
-
-    if not data:
+    try:
+        token_user_id = get_jwt_identity()
+        userID = int(token_user_id)
+        userID != None
+    except Exception as e:
         return jsonify({
             'success': False,
-            "error": "Missing JSON payload"
+            "message": "Missing authentication. Must be logged in to complete this action.",
+            "error": str(e)
         }), 400
-        
+    
+    # 1. ensure the request is safe to read from,
+    # read the request, split up the values into variables here.
+    try:
+        data = request.get_json() # data sent from the user frontend
+        data != None
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            "message": "Missing JSON payload",
+            "error": str(e)
+        }), 400
+
+
+    ## ---------- Entry Information ---------- ##
     usersDesc = data.get("description") # get user description from payload
     userDate = data.get("date") # get user date from payload
 
@@ -119,7 +129,6 @@ def create_entry():
     selectedTypeMax = query_type.max_per_day
     print(selectedTypeMax)
 
-    entryName = ''
     # if the user submitted entry name:
     #  is blank or contains less than three text characters in it.
     #  or
@@ -182,27 +191,46 @@ def create_entry():
 @app.route('/api/update/<int:entry_id>', methods=['POST'])
 @jwt_required(optional=False)
 def update_entry(entry_id):
-    token_user_id = get_jwt_identity()
-    userID = int(token_user_id)
-    
-    data = request.get_json() # data sent from the user frontend
-
-    if not data:
+    try:
+        token_user_id = get_jwt_identity()
+        userID = int(token_user_id)
+        userID != None
+    except Exception as e:
         return jsonify({
             'success': False,
-            "error": "Missing JSON payload"
+            "message": "Missing authentication. Must be logged in to complete this action.",
+            "error": str(e)
         }), 400
 
-    if not userID:
+    try:
+        data = request.get_json() # data sent from the user frontend
+        data != None
+    except Exception as e:
         return jsonify({
             'success': False,
-            "error": "Missing authentication. Must be logged in to complete this action."
+            "message": "Missing JSON payload",
+            "error": str(e)
         }), 400
+
 
     ## ---------- Entry Information ---------- ##
     usersDesc = data.get("description") # get user description from payload
     userDate = data.get("date") # get user date from payload
-    userDateAsDT = ''
+
+    if not validText(usersDesc):
+        return jsonify({
+            'success': False,
+            "message": "Invalid entry description."
+        }), 400
+
+    if not userDate:
+        return jsonify({
+            'success': False,
+            "message": "Invalid entry date."
+        }), 400
+
+    # to-do, not matching create endpoint. 
+    # may not be necessary to check this though.
     try:
         userDateAsDT = datetime.fromisoformat(userDate) # convert the string given by user (in iso format) to a python datetime object
     except:
@@ -225,13 +253,12 @@ def update_entry(entry_id):
 
     selectedTypeID = query_type.id
 
-    entryName = ''
     # if the user submitted entry name:
     #  is blank or contains less than three text characters in it.
     #  or
     #  contains the type name,
     #  set the entry name to the type name.
-    if not (usersEntryName) or (usersTypeName.lower() in usersEntryName.lower()):
+    if not validText(usersEntryName) or (usersTypeName.lower() in usersEntryName.lower()):
         entryName = usersTypeName
     else: # only use the users submitted name if it is valid and the type name does not exist in it.
         entryName = usersEntryName
