@@ -54,7 +54,7 @@ const AppContent = () => {
 	const [entryValue, setEntryValue] = useState('');
 	const [entryName, setEntryName] = useState('');
 	const [filteredTypes, setFilteredTypes] = useState(''); // array of [typeName, ...]
-	const [enterButton, setEnterButton] = useState(true);
+	const [enterButton, setEnterButton] = useState(true); // enter / duplicate on the action bar (for icon and tooltip)
 	
 	// selected date (default = today)
 	const [selectedDate, setSelectedDate] = useState(dayjs());
@@ -64,22 +64,45 @@ const AppContent = () => {
 
 	// filtering the grid
 	useEffect(() => {
+		let selID_In_Results = false;
+
 		const filteredResults = gridData.filter(item => { // looking at all items in the grid, do some tests, 
 			try{
 				const getGridItemType = typeData[item.type_id-1]; 
+				let item_passed_filter = filteredTypes.includes(getGridItemType);
 
-				return filteredTypes.includes(getGridItemType);
+				if(item_passed_filter){
+					if(selectedID === item.id){
+						selID_In_Results = true;
+					}
+				}
+				
+				return item_passed_filter;
 			}catch{
 				return false;
 			}
 		});
-
-		setFilteredData(filteredResults);
 		
-	}, [gridData, filteredTypes, typeData]);
+		setFilteredData(filteredResults);
+		// clear action bar:
+		// if there is a selection 
+		// and 
+		// if the selections type does not exist in the filter anymore
+		if((selectedID !== -1) && !(selID_In_Results)){
+			clearActionBar();
+		}
+		
+	}, [gridData, filteredTypes, typeData, selectedID]);
+
+	// when the filter is changed, the selected type should always exist in the filtered types
+	useEffect(()=>{
+		if(selectedType !== "" && !(selectedType in filteredTypes)){
+			setSelectedType(filteredTypes[0]);
+		}
+	},[filteredTypes]);
 
 	const clearActionBar = () => {
-		// fields to reset are: ID, entryValue, entryName
+		// fields to reset are: ID, entryValue, entryName, date, enterbutton
 		setSelectedID(-1);
 		setEntryValue('');
 		setEntryName('');

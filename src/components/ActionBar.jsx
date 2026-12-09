@@ -60,7 +60,7 @@ function ActionBar({
 
 			// console.log(filterLength);
 			if(filterLength === 1){ // set the selected type to the final filtered type.
-				setSelectedType(event.target.value[0])
+				setSelectedType(event.target.value[0]);
 			}
 			else if(filterLength === 0){ // prevent deselecting all filter types. should always have at least one.
 				return
