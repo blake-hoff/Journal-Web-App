@@ -94,12 +94,6 @@ const AppContent = () => {
 		
 	}, [gridData, filteredTypes, typeData, selectedID]);
 
-	// when the filter is changed, the selected type should always exist in the filtered types
-	useEffect(()=>{
-		if(selectedType !== "" && !(selectedType in filteredTypes)){
-			setSelectedType(filteredTypes[0]);
-		}
-	},[filteredTypes]);
 
 	const clearActionBar = () => {
 		// fields to reset are: ID, entryValue, entryName, date, enterbutton

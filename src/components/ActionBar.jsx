@@ -51,14 +51,27 @@ function ActionBar({
 			},
 		};
 
+		const handleCreateEntry = (entryValue, selectedDate, selectedType, entryName) => {
+			// console.log(`selected ${selectedType}`);
+			// console.log(`filtered ${filteredTypes}`);
+			// console.log(`result 1 ${!(selectedType in filteredTypes)}`)
+			// console.log(`result 2 ${! (filteredTypes.includes(selectedType))}`)
+			
+			// if the chosen type does not exist in the filter,
+			// the filter needs to add this type.
+			if(! (filteredTypes.includes(selectedType))){
+				setFilteredTypes(prev => ([...prev,selectedType]));
+			}
+
+			createEntry(entryValue, selectedDate, selectedType, entryName);
+		};
+
 		const handleChange = (event) => {
-			// console.log(event.target.value);
 			let filterLength = event.target.value.length;
 			const {
 				target: { value },
 			} = event;
 
-			// console.log(filterLength);
 			if(filterLength === 1){ // set the selected type to the final filtered type.
 				setSelectedType(event.target.value[0]);
 			}
@@ -66,7 +79,7 @@ function ActionBar({
 				return
 			}
 
-			setFilteredTypes(typeof value === 'string' ? value.split(',') : value,);
+			setFilteredTypes(value);
   		};
 
     return (
@@ -227,7 +240,7 @@ function ActionBar({
 
 			{/* create or duplicate button */}
 			<Tooltip title={enterButton ? "Create" : "Duplicate"} arrow>
-				<IconButton onClick={() => createEntry(entryValue, selectedDate, selectedType, entryName)} variant="contained" color="primary" sx={{ padding: '16px' }}>
+				<IconButton onClick={() => handleCreateEntry(entryValue, selectedDate, selectedType, entryName)} variant="contained" color="primary" sx={{ padding: '16px' }}>
 					{enterButton ?
 						<NoteAddIcon sx={{ fontSize: 32, "&:hover": { color: "#afc8fb" } }}/> 
 						:
