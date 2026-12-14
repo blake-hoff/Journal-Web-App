@@ -156,7 +156,7 @@ function ItemGrid({
                     <CreateIcon fontSize="huge" sx={{backgroundColor:"#ff9f00"}}/> Add an entry to get started
                 </Typography>}
             
-                <Box sx={{position:'fixed',bottom:8}}>
+                <Box sx={{py:1, display:'flex',alignItems:'center',justifyContent:'center'}}>
                     <Tooltip title={`Prev`} arrow>
                         <span>
                             <Button
