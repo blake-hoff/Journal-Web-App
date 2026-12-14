@@ -60,11 +60,11 @@ function ItemGrid({
             }
         };
     return (
-    <Box sx={{ width: '99vw'}}>
+    <Box sx={{ width: '100vw', display:'flex',flexDirection:'column',flexGrow:1,minHeight:0}}>
     {filteredData.length > 0 ? 
     <Grid container spacing={2} mt={4} justifyContent={'center'} 
     className="item-grid"
-    sx={{px: 4, pr: 4, maxHeight:'calc(80vh - 80px)', overflowY:'Auto', alignContent:'flex-start'}}
+    sx={{mr: 2, overflowY:'Auto', minHeight:0, flexGrow:1, alignContent:'flex-start'}}
     >
             {pagedData.map((item) => (
                 <Grid key={item.id} sx={{minWidth:0, width:"100%"}}>
@@ -156,7 +156,7 @@ function ItemGrid({
                     <CreateIcon fontSize="huge" sx={{backgroundColor:"#ff9f00"}}/> Add an entry to get started
                 </Typography>}
             
-                <Box sx={{display: 'flex', alignItems:'center',justifyContent: 'center',mt: 0.5}}>
+                <Box sx={{position:'fixed',bottom:8}}>
                     <Tooltip title={`Prev`} arrow>
                         <span>
                             <Button

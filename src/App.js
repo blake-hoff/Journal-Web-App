@@ -507,7 +507,7 @@ const AppContent = () => {
 	// check if user has login credentials already
 	useEffect(() => {checkLogin();},[checkLogin, server_url]); 
   return (
-		<div className="App">
+		<div className="App" style={{height: '100dvh',overflow: 'hidden', display:'flex',flexDirection:'column'}}>
 			<MessageScreen />
 			
 			<NavigationBar 
@@ -528,7 +528,7 @@ const AppContent = () => {
 				/>
 			}
 
-			{loggedIn === 1 && <div>
+			{loggedIn === 1 && <>
 				<ActionBar 
 					handleGetAll={handleGetAll}
 					selectedDate={selectedDate}
@@ -556,7 +556,7 @@ const AppContent = () => {
 					handleSetID={handleSetID}
 					handleEditItem={handleEditItem}
 				/>
-			</div>
+			</>
 			}
 			
 		</div>
