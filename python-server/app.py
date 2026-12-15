@@ -115,12 +115,18 @@ def create_entry():
             "message": "Invalid entry date."
         }), 400
     
-    userDateAsDT = datetime.fromisoformat(userDate) # convert the string given by user (in iso format) to a python datetime object
+    try:
+        userDateAsDT = datetime.fromisoformat(userDate) # convert the string given by user (in iso format) to a python datetime object
+    except:
+        return jsonify({
+            'success': False,
+            "error": f"Date out of range or invalid format."
+        }), 400
+    
     usersEntryName = data.get("entry_name")
 
     ## ---------- Type Information ---------- ##
     usersTypeName = data.get("type_name") # get users type name from payload    
-    # retrieve the entry if an entry has been created for the given date from the user.
     # the submitted type name will always be unique as per the db schema, and the create endpoint.
     query_type = EntryType.query.filter_by(name=usersTypeName).first()
 
@@ -201,7 +207,9 @@ def update_entry(entry_id):
             "message": "Missing authentication. Must be logged in to complete this action.",
             "error": str(e)
         }), 400
-
+    
+    # 1. ensure the request is safe to read from,
+    # read the request, split up the values into variables here.
     try:
         data = request.get_json() # data sent from the user frontend
         data != None
@@ -229,14 +237,12 @@ def update_entry(entry_id):
             "message": "Invalid entry date."
         }), 400
 
-    # to-do, not matching create endpoint. 
-    # may not be necessary to check this though.
     try:
         userDateAsDT = datetime.fromisoformat(userDate) # convert the string given by user (in iso format) to a python datetime object
     except:
         return jsonify({
             'success': False,
-            "error": f"Date out of range."
+            "error": f"Date out of range or invalid format."
         }), 400
 
     usersEntryName = data.get("entry_name")
