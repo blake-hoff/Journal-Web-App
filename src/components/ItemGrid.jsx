@@ -21,10 +21,10 @@ function ItemGrid({
     handleSetID,
     handleEditItem
     }) {
-        const pageLimit = 30; // amount per page
+        const pageLimit = 30; // amount of entries in the grid per page
         
         const [pageNumber, setPageNumber] = useState(0); // current page number the user is on (starts at 0)
-        const [pagedData, setPagedData] = useState([]); // 
+        const [pagedData, setPagedData] = useState([]); // data in the current page
 
         // reset the page number to 0 upon any change in filteredData
         useEffect(() => {
@@ -160,8 +160,14 @@ function ItemGrid({
                     <Tooltip title={`Prev`} arrow>
                         <span>
                             <Button
+                                // disable the previous button when:
+                                // 1. you are on the first page (page number is 0)
+                                // 2. there is only one page.
+                                disabled={pageNumber===0 || (Math.max(0,Math.ceil(filteredData.length/pageLimit)-1) === 0)}
+                                
+                                // when pressed, lower the current page pointer by one if possible.
                                 onClick={() => handlePageChange(-1)} 
-                                disabled={pageNumber===0}
+
                                 sx={{ mr:1, transition: "all 0.3s ease",
                                     color: "#fefefe",
                                     backgroundColor: "secondary.main",
@@ -178,6 +184,9 @@ function ItemGrid({
                     
                     <Tooltip title={pageNumber === 0 ? `Jump to Last Page` : "Jump to First Page"} arrow>
                         <Button
+                            // disable the jump button when:
+                            // 1. total amount of pages is only one.
+                            disabled={(Math.max(0,Math.ceil(filteredData.length/pageLimit)-1) === 0)}
                             onClick={() => handlePageChange(0)} 
                             sx={{transition: "all 0.3s ease",
                                 color: "#fefefe",backgroundColor: "secondary.main",
@@ -190,7 +199,10 @@ function ItemGrid({
 
                     <Tooltip title={`Next`} arrow>
                         <Button
-                            disabled={pageNumber===Math.ceil(filteredData.length/pageLimit)-1}
+                            disabled={(pageNumber===Math.ceil(filteredData.length/pageLimit)-1) || (Math.max(0,Math.ceil(filteredData.length/pageLimit)-1) === 0)}
+                            // disable the next button for two reasons:
+                            // 1. current page is the final page
+                            // 2. total amount of pages is only 1
                             onClick={() => handlePageChange(1)} 
                             sx={{ ml: 1, transition: "all 0.3s ease",
                                 color: "#fefefe",
