@@ -24,21 +24,18 @@ function ItemGrid({
         const pageLimit = 30; // amount of entries in the grid per page
         
         const [pageNumber, setPageNumber] = useState(0); // current page number the user is on (starts at 0)
-        const [pagedData, setPagedData] = useState([]); // data in the current page
+        const [pagedData, setPagedData] = useState([]); // data displayed in the current page
 
-        // reset the page number to 0 upon any change in filteredData
-        useEffect(() => {
-            setPageNumber(0);
-        }, [filteredData]);
-
-        // update pagedData upon any change in filteredData
+        // update the current pages data (pagedData) when:
+        // 1. new data comes in (filteredData changes)
+        // 2. user chosen page number changes
         useEffect(() => {
             const start = pageNumber*pageLimit;
             const end = start+pageLimit;
             
             const slicedItems = filteredData.slice(start,end);
             setPagedData(slicedItems);
-        }, [filteredData, pageLimit, pageNumber]); 
+        }, [filteredData, pageNumber]); 
 
         // handle the user pressing the page changing buttons
         const handlePageChange = (pageChange) => {
