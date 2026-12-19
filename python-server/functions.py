@@ -94,7 +94,7 @@ def import_local_csv(databaseObject, dbModel):
         entry = databaseObject(
             name='import',
             description=item['desc'],
-            icon='https://images.unsplash.com/vector-1775556825284-3b697bc284bf?q=80&w=1480&auto=format&fit=crop&ixlib=rb-4.1.0',
+            icon='',
             entry_date=item['date'],
             created_at=item['date']
         )        
